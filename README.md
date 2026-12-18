@@ -1,4 +1,6 @@
 # Snap S P A C E - AN IMAGE-GALLERY WEB APP
+
+**Live site:** https://siddhubn.github.io/SNAP-Space/
 ---
 ## A Relatable Story to Understand the Context of the Project:
 > Opening Google photos app, scrolling it down till the bottom and we find the most beautiful memories or most unforgettable moments being captured, but it might have got lost if the photos were to be stored on a mobile, but now it being stored on the google account, though how many devices changed the images/the moments which captured the memories are still present without being forgotten.

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SNAP-Space — Personal image gallery with login</title>
+  <meta name="description" content="SNAP-Space is a Flask image gallery where you register, log in, upload photos to your own gallery, and delete them. It uses SQLite locally and PostgreSQL on Render.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/SNAP-Space/">
+  <meta property="og:title" content="SNAP-Space">
+  <meta property="og:description" content="SNAP-Space is a Flask image gallery where you register, log in, upload photos to your own gallery, and delete them. It uses SQLite locally and PostgreSQL on Render.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/SNAP-Space/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">SNAP-Space</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Python · Flask</p>
+          <h1 id="content" tabindex="-1">SNAP-Space</h1>
+          <p class="tagline">A signed-in image gallery: register, upload photos, browse your set, and delete what you no longer want.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Python</li>
+            <li>Flask</li>
+            <li>Flask-Login</li>
+            <li>SQLAlchemy</li>
+            <li>PostgreSQL</li>
+            <li>gunicorn</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/SNAP-Space">View on GitHub</a>
+            <a class="btn btn-live" href="https://snap-s-p-a-c-e.onrender.com/">Live Preview</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="22" y="34" width="116" height="92" stroke="#ffffff" stroke-width="3"/>
+            <rect x="34" y="46" width="92" height="68" stroke="#e10600" stroke-width="3"/>
+            <circle cx="58" cy="68" r="10" fill="#ffffff"/>
+            <path d="M34 104l28-22 22 16 24-28 18 34H34z" fill="#e10600"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Formats</dt>
+              <dd>png, jpg, jpeg, gif</dd>
+            </div>
+            <div>
+              <dt>Auth</dt>
+              <dd>Flask-Login sessions</dd>
+            </div>
+            <div>
+              <dt>Files</dt>
+              <dd>static/uploads/</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p>SNAP-Space is a Flask web app for a personal photo gallery. You create an account, log in, upload images, view the ones tied to your user, and delete them. Uploads are stored under <code>static/uploads/</code>, and each row in the <code>photo</code> table points at a filename and a <code>user_id</code>.</p>
+          <p>Locally, <code>config.py</code> falls back to SQLite when <code>DATABASE_URL</code> is unset. On Render, <code>render.yaml</code> wires a PostgreSQL database and starts the app with gunicorn.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Home</h3>
+            <p>At <code>/</code>, guests see a short welcome and a link to register. Signed-in users see their username and a link to the gallery.</p>
+          </article>
+          <article class="card">
+            <h3>Register and login</h3>
+            <p><code>/register</code> and <code>/login</code> use Flask-WTF forms with CSRF. Passwords are stored as hashes through Werkzeug. Flask-Login keeps the session after a successful login.</p>
+          </article>
+          <article class="card">
+            <h3>Upload</h3>
+            <p>At <code>/upload</code> (login required), you pick a file. The server accepts <code>png</code>, <code>jpg</code>, <code>jpeg</code>, and <code>gif</code>, saves it with <code>secure_filename</code>, and inserts a <code>Photo</code> row for the current user.</p>
+          </article>
+          <article class="card">
+            <h3>Gallery and delete</h3>
+            <p>At <code>/gallery</code>, only that user's photos are listed. <code>/delete/&lt;image_id&gt;</code> removes the file and the database row after checking ownership.</p>
+          </article>
+          <article class="card">
+            <h3>Logout</h3>
+            <p><code>/logout</code> ends the session and sends you back to home.</p>
+          </article>
+          <article class="card">
+            <h3>Migrations</h3>
+            <p>Flask-Migrate and Alembic ship an initial migration that creates the <code>user</code> and <code>photo</code> tables. There is no <code>db.create_all()</code> call in <code>app.py</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>The README frames this as a small gallery for personal photos, class projects, or a short product portfolio. You run it yourself, or use the Render deployment linked from Live Preview.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>Personal photos</h3>
+            <p>Keep a private set of images behind a username and password on one server.</p>
+          </article>
+          <article class="card">
+            <h3>Class or demo work</h3>
+            <p>Show a working Flask app with auth, file upload, and CRUD-style delete.</p>
+          </article>
+          <article class="card">
+            <h3>Small portfolios</h3>
+            <p>Upload a handful of product or project shots and browse them after login.</p>
+          </article>
+          <article class="card">
+            <h3>Hosted trial</h3>
+            <p>The Render service in <code>render.yaml</code> is named <code>flask-gallery-app</code> and is reachable at the Live Preview URL.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Python 3 with <code>venv</code> support. The pinned packages in <code>requirements.txt</code> target a current Flask 3 stack.</li>
+            <li>Optional: a PostgreSQL URL in <code>DATABASE_URL</code> if you do not want the SQLite fallback.</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Clone and install</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-install" aria-label="Copy install commands">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-install">git clone https://github.com/Siddhubn/SNAP-Space.git
+cd SNAP-Space
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt</code></pre>
+        </div>
+        <p>On Windows, activate with <code>venv\Scripts\activate</code> instead of <code>source venv/bin/activate</code>. The README shows that Windows activate path.</p>
+
+        <h3>Environment variables</h3>
+        <p>There is no <code>.env.example</code> in the repo. Names only, no values:</p>
+        <dl class="env-list">
+          <div>
+            <dt>SECRET_KEY</dt>
+            <dd>Flask secret. If it is unset, <code>config.py</code> uses the fallback <code>fallback-secret-key</code>. <code>render.yaml</code> sets this for the hosted service.</dd>
+          </div>
+          <div>
+            <dt>DATABASE_URL</dt>
+            <dd>SQLAlchemy database URI. If it is unset, the app uses <code>sqlite:///local.db</code>. On Render, it comes from the <code>gallery-db</code> database connection string.</dd>
+          </div>
+        </dl>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Apply migrations</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-migrate" aria-label="Copy migrate command">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-migrate">flask db upgrade</code></pre>
+        </div>
+        <p><code>app.py</code> never calls <code>db.create_all()</code>, so a fresh database needs this migration step. Flask will load <code>app.py</code> from the project folder.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Start</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-run" aria-label="Copy start command">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-run">flask run</code></pre>
+        </div>
+        <p>That is the start command in the README. You can also run <code>python app.py</code>, which calls <code>app.run(debug=True)</code> and listens on port 5000 by default.</p>
+        <p>Then open:</p>
+        <ul class="route-list">
+          <li><code>http://127.0.0.1:5000/</code> home</li>
+          <li><code>http://127.0.0.1:5000/register</code> create an account</li>
+          <li><code>http://127.0.0.1:5000/login</code> sign in</li>
+          <li><code>http://127.0.0.1:5000/upload</code> upload an image</li>
+          <li><code>http://127.0.0.1:5000/gallery</code> your gallery</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Python and Flask</strong>
+            <p>Flask 3.1.0 in <code>requirements.txt</code>. Routes and app setup live in <code>app.py</code>. Templates are Jinja files under <code>templates/</code>.</p>
+          </li>
+          <li>
+            <strong>Flask-Login</strong>
+            <p>Session auth for protected routes. The <code>User</code> model mixes in <code>UserMixin</code>.</p>
+          </li>
+          <li>
+            <strong>Flask-SQLAlchemy and Flask-Migrate</strong>
+            <p>ORM models in <code>models.py</code>. Alembic migrations under <code>migrations/</code>.</p>
+          </li>
+          <li>
+            <strong>Flask-WTF and WTForms</strong>
+            <p>Login and register forms in <code>forms.py</code>, with CSRF via <code>form.hidden_tag()</code> in those templates.</p>
+          </li>
+          <li>
+            <strong>Werkzeug</strong>
+            <p>Password hashing and <code>secure_filename</code> for uploads. Allowed extensions are defined in <code>app.py</code>.</p>
+          </li>
+          <li>
+            <strong>psycopg2-binary</strong>
+            <p>PostgreSQL driver for hosted or remote <code>DATABASE_URL</code> values.</p>
+          </li>
+          <li>
+            <strong>gunicorn</strong>
+            <p><code>render.yaml</code> starts with <code>gunicorn app:app</code> after <code>pip install -r requirements.txt</code>.</p>
+          </li>
+          <li>
+            <strong>HTML and CSS</strong>
+            <p>Page chrome in <code>templates/base.html</code> and styles in <code>static/styles.css</code>.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already implied by the code and the docs, not a new product plan.</p>
+        </div>
+        <ol class="steps">
+          <li>Wire up or remove <code>auth.py</code>. It defines an <code>auth</code> blueprint with register, login, and logout, but <code>app.py</code> never registers that blueprint and keeps its own copies of those routes.</li>
+          <li>Import or delete <code>uploads.py</code>. Nothing loads it, and calling <code>create_upload_directory()</code> at import time needs an app context. <code>app.py</code> already creates <code>static/uploads/</code> on startup.</li>
+          <li>Point the README clone URL at <code>Siddhubn/SNAP-Space</code>. The install block still says <code>Siddhubn/Snap-S-P-A-C-E</code>.</li>
+          <li>Drop the README mention of <code>flask-uploads</code>, or add and use that package. It is not in <code>requirements.txt</code>; uploads go through Werkzeug and a plain multipart form.</li>
+          <li>Align username length rules. <code>RegisterForm</code> allows 3–25 characters; <code>LoginForm</code> requires 4–25, so a three-character username can register and then fail validation on login.</li>
+          <li>Make uploaded filenames unique per user or upload. <code>secure_filename</code> alone means two files with the same original name overwrite each other in <code>static/uploads/</code>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>
