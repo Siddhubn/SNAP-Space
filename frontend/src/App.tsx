@@ -6,9 +6,9 @@ import { Footer } from "@/components/footer";
 import { HomeView } from "@/views/home-view";
 import { AuthView } from "@/views/auth-view";
 import { GalleryView } from "@/views/gallery-view";
+import { UploadView } from "@/views/upload-view";
 import { ToastProvider } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function App() {
   const bootstrap = readBootstrap();
@@ -41,18 +41,7 @@ export default function App() {
                 />
               )}
               {bootstrap.view === "upload" && (
-                <div className="mx-auto max-w-6xl px-4 py-10">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Upload</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-sm text-muted-foreground">
-                        Upload view redesign coming next.
-                      </p>
-                    </CardContent>
-                  </Card>
-                </div>
+                <UploadView bootstrap={bootstrap} />
               )}
             </main>
             <Footer view={bootstrap.view} />
