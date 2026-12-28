@@ -73,3 +73,23 @@ flask run
 ### License : [LICENSE](LICENSE)
 
 [Project_PPT](https://drive.google.com/file/d/10qYGRJAwamWzcyySK55JOaPW-aQx1TK0/view?usp=drive_link) 
+
+---
+
+## SnapSpace v2 UI Upgrade (`UI-UPGRADE`)
+
+SnapSpace v2 upgrades the frontend with **shadcn/ui** primitives, **Tailwind CSS v4**, and a **context-aware theme system** while keeping the existing Flask backend (`app.py`, `models.py`, `forms.py`, `config.py`, `migrations/`) fully wired and intact.
+
+### What's New in v2
+- **shadcn/ui Component Architecture**: Built in `frontend/` (Vite + React + TypeScript + Tailwind CSS + Radix UI primitives) and compiled directly into `static/v2/` so Flask serves everything with `gunicorn app:app` or `python app.py` (no separate Node server required at runtime).
+- **Context-Aware Theme System**: Light, Dark, and System modes with zero-flash pre-paint initialization, view-specific surfaces (editorial Home, calm Auth, color-accurate neutral Gallery canvas, warm studio Upload), and client-side photo-derived ambient tinting.
+- **Gallery, Lightbox & Drag-and-Drop Upload**: Responsive grid with filename search, density toggle (Compact / Comfortable / Large), fullscreen keyboard-navigable Lightbox, safe `AlertDialog` delete confirmation, and live-preview drag-and-drop uploader.
+- **Optimized Bundle & Image Loading**: Route-level code splitting, cacheable vendor chunks, `fetchPriority="high"` on the hero LCP image, `loading="lazy"` + `decoding="async"` + `content-visibility: auto` on gallery cards, and static cache headers.
+
+### Rebuilding Frontend Assets (Optional for Contributors)
+```bash
+cd frontend
+npm install
+npm run build
+```
+Compiled assets are output to `static/v2/` and served directly by Flask.
