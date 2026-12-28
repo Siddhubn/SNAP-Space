@@ -4,13 +4,12 @@ import {
   ArrowLeft,
   CheckCircle2,
   FileImage,
-  ImagePlus,
   Loader2,
   Upload,
+  UploadCloud,
   X,
 } from "lucide-react";
 import type { BootstrapPayload } from "@/types/bootstrap";
-import { useTheme } from "@/components/theme-provider";
 import { cn, formatBytes } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,23 +25,22 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/components/ui/toast";
 
 const ALLOWED_EXTS = new Set(["png", "jpg", "jpeg", "gif"]);
-const MAX_BYTES = 16 * 1024 * 1024; // 16 MB
+const MAX_BYTES = 16 * 1024 * 1024;
 
 function validateFile(file: File): string | null {
   const ext = file.name.includes(".")
     ? file.name.split(".").pop()?.toLowerCase() ?? ""
     : "";
   if (!ALLOWED_EXTS.has(ext)) {
-    return `Unsupported file type "${file.name}". Please choose a PNG, JPG, JPEG, or GIF image.`;
+    return `Unsupported file "${file.name}". Allowed formats: PNG, JPG, JPEG, GIF.`;
   }
   if (file.size > MAX_BYTES) {
-    return `File is too large (${formatBytes(file.size)}). Maximum allowed size is 16 MB.`;
+    return `File is too large (${formatBytes(file.size)}). Maximum size is 16 MB.`;
   }
   return null;
 }
 
 export function UploadView({ bootstrap }: { bootstrap: BootstrapPayload }) {
-  const { setAmbientPhotoUrl } = useTheme();
   const { pushToast } = useToast();
   const inputRef = React.useRef<HTMLInputElement | null>(null);
 
@@ -60,9 +58,8 @@ export function UploadView({ bootstrap }: { bootstrap: BootstrapPayload }) {
   React.useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
-      setAmbientPhotoUrl(null);
     };
-  }, [previewUrl, setAmbientPhotoUrl]);
+  }, [previewUrl]);
 
   const selectFile = (candidate: File | null) => {
     setUploadedName(null);
@@ -74,7 +71,6 @@ export function UploadView({ bootstrap }: { bootstrap: BootstrapPayload }) {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       setPreviewUrl(null);
       setDimensions(null);
-      setAmbientPhotoUrl(null);
       return;
     }
 
@@ -84,7 +80,6 @@ export function UploadView({ bootstrap }: { bootstrap: BootstrapPayload }) {
     setFile(candidate);
     setPreviewUrl(nextUrl);
     setDimensions(null);
-    setAmbientPhotoUrl(nextUrl);
   };
 
   const clearSelection = () => {
@@ -94,7 +89,6 @@ export function UploadView({ bootstrap }: { bootstrap: BootstrapPayload }) {
     setDimensions(null);
     setError(null);
     setUploadedName(null);
-    setAmbientPhotoUrl(null);
     if (inputRef.current) inputRef.current.value = "";
   };
 
@@ -148,15 +142,14 @@ export function UploadView({ bootstrap }: { bootstrap: BootstrapPayload }) {
   const fileExt = file?.name.split(".").pop()?.toUpperCase() ?? "";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:py-12">
+    <div className="animate-fade-up mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:py-12">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Upload Photograph
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Upload Photo
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Drag and drop an image or browse your device. Supports PNG, JPG,
-            JPEG, and GIF up to 16 MB.
+            PNG, JPG, JPEG, or GIF up to 16 MB.
           </p>
         </div>
         <Button variant="outline" size="sm" asChild>
@@ -167,12 +160,11 @@ export function UploadView({ bootstrap }: { bootstrap: BootstrapPayload }) {
         </Button>
       </div>
 
-      <Card className="ambient-frame overflow-hidden shadow-md">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Add to Your Collection</CardTitle>
+          <CardTitle className="text-base">Select Image</CardTitle>
           <CardDescription>
-            Preview your photograph with adaptive ambient framing before saving
-            it to SnapSpace.
+            Drag a file into the area below or choose one from your device.
           </CardDescription>
         </CardHeader>
 
@@ -182,7 +174,7 @@ export function UploadView({ bootstrap }: { bootstrap: BootstrapPayload }) {
               <div
                 role="alert"
                 data-testid="upload-error"
-                className="flex items-start gap-2.5 rounded-lg border border-destructive/35 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+                className="flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
               >
                 <AlertCircle className="mt-0.5 size-4 shrink-0" />
                 <span>{error}</span>
@@ -192,12 +184,12 @@ export function UploadView({ bootstrap }: { bootstrap: BootstrapPayload }) {
             {uploadedName && (
               <div
                 role="status"
-                className="flex items-center gap-2.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-700 dark:text-emerald-300"
+                className="flex items-center gap-2.5 rounded-lg border border-emerald-600/35 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-700 dark:text-emerald-300"
               >
                 <CheckCircle2 className="size-4 shrink-0" />
                 <span>
-                  Uploaded <strong>{uploadedName}</strong> — redirecting to your
-                  gallery…
+                  Uploaded <strong>{uploadedName}</strong>. Redirecting to
+                  gallery...
                 </span>
               </div>
             )}
@@ -232,37 +224,30 @@ export function UploadView({ bootstrap }: { bootstrap: BootstrapPayload }) {
                 onDragLeave={() => setDragActive(false)}
                 onDrop={handleDrop}
                 className={cn(
-                  "flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-14 text-center transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-14 text-center transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   dragActive
-                    ? "border-primary bg-accent/70 scale-[1.01]"
-                    : "border-border bg-muted/35 hover:border-primary/60 hover:bg-accent/35"
+                    ? "border-foreground bg-secondary scale-[1.01]"
+                    : "border-border bg-muted/40 hover:border-foreground/40 hover:bg-muted/70"
                 )}
               >
-                <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-                  <ImagePlus className="size-7" />
+                <div className="mb-3 flex size-12 items-center justify-center rounded-lg border border-border bg-background text-foreground">
+                  <UploadCloud className="size-6" />
                 </div>
-                <p className="text-base font-semibold text-foreground">
+                <p className="text-sm font-medium text-foreground">
                   {dragActive
-                    ? "Drop your photograph here"
-                    : "Drag & drop your photograph here"}
+                    ? "Drop image here"
+                    : "Drop an image here or click to browse"}
                 </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  or click to browse files from your device
+                <p className="mt-1 text-xs text-muted-foreground">
+                  PNG, JPG, JPEG, GIF (max 16 MB)
                 </p>
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5">
-                  {["PNG", "JPG", "JPEG", "GIF"].map((fmt) => (
-                    <Badge key={fmt} variant="secondary" className="text-[11px]">
-                      {fmt}
-                    </Badge>
-                  ))}
-                  <Badge variant="outline" className="text-[11px]">
-                    Max 16 MB
-                  </Badge>
-                </div>
               </div>
             ) : (
-              <div className="space-y-4" data-testid="upload-preview">
-                <div className="relative overflow-hidden rounded-xl border border-border bg-muted/40">
+              <div
+                className="animate-image-reveal space-y-4"
+                data-testid="upload-preview"
+              >
+                <div className="relative overflow-hidden rounded-xl border border-border bg-muted">
                   <img
                     src={previewUrl}
                     alt={file?.name ?? "Upload preview"}
@@ -273,7 +258,7 @@ export function UploadView({ bootstrap }: { bootstrap: BootstrapPayload }) {
                         height: img.naturalHeight,
                       });
                     }}
-                    className="mx-auto max-h-[380px] w-full object-contain"
+                    className="mx-auto max-h-[360px] w-full object-contain"
                   />
                   <Button
                     type="button"
@@ -282,26 +267,31 @@ export function UploadView({ bootstrap }: { bootstrap: BootstrapPayload }) {
                     onClick={clearSelection}
                     disabled={uploading}
                     aria-label="Remove selected photo"
-                    className="absolute top-3 right-3 size-8 rounded-full shadow-md"
+                    className="absolute top-3 right-3 size-8 rounded-full border border-border shadow-sm"
                   >
                     <X className="size-4" />
                   </Button>
                 </div>
 
                 {file && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/80 bg-muted/40 px-4 py-3">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <FileImage className="size-4 shrink-0 text-primary" />
-                      <span className="truncate text-sm font-medium">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3.5 py-2.5">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <FileImage className="size-4 shrink-0 text-foreground" />
+                      <span className="truncate text-sm font-medium text-foreground">
                         {file.name}
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Badge variant="secondary">{fileExt}</Badge>
-                      <Badge variant="outline">{formatBytes(file.size)}</Badge>
+                      <Badge variant="outline" className="font-mono text-[11px]">
+                        {formatBytes(file.size)}
+                      </Badge>
                       {dimensions && (
-                        <Badge variant="outline" className="font-mono text-[11px]">
-                          {dimensions.width} × {dimensions.height}
+                        <Badge
+                          variant="outline"
+                          className="font-mono text-[11px]"
+                        >
+                          {dimensions.width} x {dimensions.height}
                         </Badge>
                       )}
                     </div>
@@ -320,18 +310,18 @@ export function UploadView({ bootstrap }: { bootstrap: BootstrapPayload }) {
               onClick={() => inputRef.current?.click()}
               disabled={uploading}
             >
-              {file ? "Choose a different photo" : "Browse files"}
+              {file ? "Choose another file" : "Browse files"}
             </Button>
             <Button
               type="submit"
-              size="lg"
+              size="default"
               disabled={!file || uploading}
               data-testid="upload-submit-btn"
             >
               {uploading ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  Uploading…
+                  Uploading...
                 </>
               ) : (
                 <>

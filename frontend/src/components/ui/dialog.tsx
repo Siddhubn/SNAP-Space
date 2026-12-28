@@ -31,7 +31,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/75 backdrop-blur-md transition-opacity duration-200",
+        "animate-overlay-fade fixed inset-0 z-50 bg-black/82 backdrop-blur-sm",
         className
       )}
       {...props}
@@ -44,20 +44,18 @@ function DialogContent({
   children,
   showCloseButton = true,
   overlayClassName,
-  overlayStyle,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
   overlayClassName?: string;
-  overlayStyle?: React.CSSProperties;
 }) {
   return (
     <DialogPortal>
-      <DialogOverlay className={overlayClassName} style={overlayStyle} />
+      <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-border bg-background p-6 shadow-2xl duration-200 outline-none",
+          "animate-dialog-enter fixed top-1/2 left-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-border bg-background p-6 shadow-2xl outline-none",
           className
         )}
         {...props}
@@ -66,7 +64,7 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             aria-label="Close dialog"
-            className="absolute top-4 right-4 rounded-md p-1.5 text-muted-foreground opacity-80 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none cursor-pointer"
+            className="absolute top-4 right-4 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none cursor-pointer"
           >
             <X className="size-4" />
           </DialogPrimitive.Close>

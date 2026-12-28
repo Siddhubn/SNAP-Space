@@ -1,0 +1,1 @@
+import{j as s}from"./vendor-react-C5rjNCs8.js";import{y as p}from"./vendor-radix-Ci0nxnuJ.js";import{a as e}from"../app.js";function i({className:a,orientation:r="horizontal",decorative:o=!0,...t}){return s.jsx(p,{"data-slot":"separator",decorative:o,orientation:r,className:e("shrink-0 bg-border",r==="horizontal"?"h-px w-full":"h-full w-px",a),...t})}export{i as S};

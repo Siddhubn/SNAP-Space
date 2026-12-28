@@ -1,5 +1,13 @@
 import * as React from "react";
-import { AlertCircle, Aperture, Eye, EyeOff, Loader2 } from "lucide-react";
+import {
+  AlertCircle,
+  Camera,
+  Eye,
+  EyeOff,
+  Loader2,
+  LogIn,
+  UserPlus,
+} from "lucide-react";
 import type { BootstrapPayload } from "@/types/bootstrap";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,7 +51,7 @@ export function AuthView({
     const nextErrors: Record<string, string> = {};
     const trimmed = username.trim();
     if (trimmed.length < 3 || trimmed.length > 25) {
-      nextErrors.username = "Username must be between 3 and 25 characters.";
+      nextErrors.username = "Username must be 3 to 25 characters.";
     }
     if (!password) {
       nextErrors.password = "Password is required.";
@@ -70,30 +78,30 @@ export function AuthView({
     clientErrors.confirm_password ?? serverErrors.confirm_password?.[0];
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-9rem)] max-w-md flex-col justify-center px-4 py-12">
+    <div className="animate-fade-up mx-auto flex min-h-[calc(100vh-8.5rem)] max-w-sm flex-col justify-center px-4 py-12">
       <div className="mb-6 flex flex-col items-center text-center">
-        <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-          <Aperture className="size-5" />
+        <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <Camera className="size-5" />
         </div>
-        <h1 className="text-2xl font-bold tracking-tight">
-          {isRegister ? "Create your SnapSpace" : "Welcome back"}
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          {isRegister ? "Create an account" : "Sign in to SnapSpace"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {isRegister
-            ? "Start organizing and showcasing your photographs in seconds."
-            : "Sign in to access your private photo gallery."}
+            ? "Choose a username and password to get started."
+            : "Enter your username and password below."}
         </p>
       </div>
 
-      <Card className="shadow-md">
-        <CardHeader>
-          <CardTitle className="text-lg">
-            {isRegister ? "Register" : "Sign In"}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base">
+            {isRegister ? "Account details" : "Credentials"}
           </CardTitle>
           <CardDescription>
             {isRegister
-              ? "Choose a username (3–25 chars) and a secure password."
-              : "Enter your SnapSpace credentials below."}
+              ? "Usernames must be 3 to 25 characters."
+              : "Access your private photo gallery."}
           </CardDescription>
         </CardHeader>
 
@@ -101,7 +109,7 @@ export function AuthView({
           {authFlashErrors.length > 0 && (
             <div
               role="alert"
-              className="mb-4 flex items-start gap-2.5 rounded-lg border border-destructive/35 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+              className="mb-4 flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
             >
               <AlertCircle className="mt-0.5 size-4 shrink-0" />
               <span>{authFlashErrors[0].message}</span>
@@ -121,14 +129,14 @@ export function AuthView({
               value={bootstrap.csrfToken}
             />
 
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="username">Username</Label>
               <Input
                 id="username"
                 name="username"
                 type="text"
                 autoComplete="username"
-                placeholder="e.g. siddharth"
+                placeholder="Username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 aria-invalid={Boolean(usernameError)}
@@ -141,7 +149,7 @@ export function AuthView({
               )}
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <Input
@@ -149,7 +157,7 @@ export function AuthView({
                   name="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete={isRegister ? "new-password" : "current-password"}
-                  placeholder={isRegister ? "Minimum 6 characters" : "••••••••"}
+                  placeholder={isRegister ? "At least 6 characters" : "Password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   aria-invalid={Boolean(passwordError)}
@@ -160,7 +168,7 @@ export function AuthView({
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff className="size-4" />
@@ -177,14 +185,14 @@ export function AuthView({
             </div>
 
             {isRegister && (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="confirm_password">Confirm Password</Label>
                 <Input
                   id="confirm_password"
                   name="confirm_password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  placeholder="Re-enter your password"
+                  placeholder="Re-enter password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   aria-invalid={Boolean(confirmError)}
@@ -204,7 +212,13 @@ export function AuthView({
               size="lg"
               disabled={submitting}
             >
-              {submitting && <Loader2 className="size-4 animate-spin" />}
+              {submitting ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : isRegister ? (
+                <UserPlus className="size-4" />
+              ) : (
+                <LogIn className="size-4" />
+              )}
               {isRegister ? "Create Account" : "Sign In"}
             </Button>
           </form>
@@ -218,19 +232,19 @@ export function AuthView({
               Already have an account?{" "}
               <a
                 href="/login"
-                className="font-medium text-primary underline-offset-4 hover:underline"
+                className="font-medium text-foreground underline underline-offset-4 hover:opacity-80"
               >
                 Sign in
               </a>
             </p>
           ) : (
             <p>
-              New to SnapSpace?{" "}
+              No account yet?{" "}
               <a
                 href="/register"
-                className="font-medium text-primary underline-offset-4 hover:underline"
+                className="font-medium text-foreground underline underline-offset-4 hover:opacity-80"
               >
-                Create an account
+                Create one
               </a>
             </p>
           )}
