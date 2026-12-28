@@ -1,15 +1,20 @@
+import * as React from "react";
 import { readBootstrap } from "@/types/bootstrap";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { HomeView } from "@/views/home-view";
 import { AuthView } from "@/views/auth-view";
+import { GalleryView } from "@/views/gallery-view";
 import { ToastProvider } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function App() {
   const bootstrap = readBootstrap();
+  const [photoCount, setPhotoCount] = React.useState(
+    bootstrap.stats?.photoCount ?? bootstrap.photos?.length ?? 0
+  );
 
   return (
     <ThemeProvider view={bootstrap.view}>
@@ -19,7 +24,7 @@ export default function App() {
             <Navbar
               view={bootstrap.view}
               user={bootstrap.user}
-              photoCount={bootstrap.stats?.photoCount ?? bootstrap.photos?.length ?? 0}
+              photoCount={photoCount}
             />
             <main id="main-content" className="flex-1">
               {bootstrap.view === "home" && <HomeView bootstrap={bootstrap} />}
@@ -29,15 +34,21 @@ export default function App() {
               {bootstrap.view === "register" && (
                 <AuthView mode="register" bootstrap={bootstrap} />
               )}
-              {(bootstrap.view === "gallery" || bootstrap.view === "upload") && (
+              {bootstrap.view === "gallery" && (
+                <GalleryView
+                  bootstrap={bootstrap}
+                  onPhotoCountChange={setPhotoCount}
+                />
+              )}
+              {bootstrap.view === "upload" && (
                 <div className="mx-auto max-w-6xl px-4 py-10">
                   <Card>
                     <CardHeader>
-                      <CardTitle className="capitalize">{bootstrap.view}</CardTitle>
+                      <CardTitle>Upload</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <p className="text-sm text-muted-foreground">
-                        View ready for redesign in upcoming issues.
+                        Upload view redesign coming next.
                       </p>
                     </CardContent>
                   </Card>
