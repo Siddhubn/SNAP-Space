@@ -281,5 +281,12 @@ def api_delete_photo(image_id):
     return jsonify({'deleted': image_id, 'message': 'Image deleted successfully!'}), 200
 
 
+
+@app.after_request
+def add_cache_headers(response):
+    if request.path.startswith('/static/v2/') or request.path.startswith('/static/uploads/'):
+        response.headers.setdefault('Cache-Control', 'public, max-age=86400')
+    return response
+
 if __name__ == '__main__':
     app.run(debug=True)

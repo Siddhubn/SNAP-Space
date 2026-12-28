@@ -7,3 +7,4 @@ frontend/.vite/
 instance/*.db-journal
 instance/test_*.db
 .DS_Store
+*.tsbuildinfo

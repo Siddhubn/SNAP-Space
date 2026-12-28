@@ -199,3 +199,9 @@ body {
   border-color: var(--ambient-border);
   transition: box-shadow 350ms ease, border-color 350ms ease;
 }
+
+/* Offscreen rendering optimization for large photo grids */
+.gallery-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 300px;
+}

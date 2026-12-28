@@ -332,7 +332,7 @@ export function GalleryView({
                   setAmbientPhotoUrl(null);
                 }
               }}
-              className="group overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md"
+              className="gallery-card group overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                 <button

@@ -14,6 +14,9 @@ export default defineConfig({
   build: {
     outDir: path.resolve(__dirname, "../static/v2"),
     emptyOutDir: true,
+    target: "es2022",
+    minify: "esbuild",
+    cssMinify: true,
     manifest: false,
     cssCodeSplit: false,
     rollupOptions: {
@@ -21,6 +24,15 @@ export default defineConfig({
       output: {
         entryFileNames: "app.js",
         chunkFileNames: "chunks/[name]-[hash].js",
+        manualChunks(id) {
+          if (id.includes("node_modules/react/") || id.includes("node_modules/react-dom/")) {
+            return "vendor-react";
+          }
+          if (id.includes("node_modules/@radix-ui/")) {
+            return "vendor-radix";
+          }
+          return undefined;
+        },
         assetFileNames: (assetInfo) => {
           if (assetInfo.names?.some((n) => n.endsWith(".css"))) {
             return "app.css";
