@@ -1,39 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}SnapSpace{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bona+Nova+SC:ital,wght@0,400;0,700;1,400&family=Playwrite+IN+Guides&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318181b'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='none' stroke='%23fafafa' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23fafafa'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("snapspace-theme") || "system";
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var resolved = stored === "system" ? (prefersDark ? "dark" : "light") : stored;
+        var root = document.documentElement;
+        if (resolved === "dark") {
+          root.classList.add("dark");
+        } else {
+          root.classList.remove("dark");
+        }
+        root.style.colorScheme = resolved;
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) {
+          meta.setAttribute("content", stored === "system" ? "light dark" : resolved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>{% block title %}SnapSpace{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='v2/app.css') }}" />
 </head>
 <body>
-    <header>
-    <h1 style="font-family:Playwrite IN Guides;">Snap  S p a c e    📸</h1>
-    <p style="text-align:right; margin-right:20px; font-family:Bona Nova SC">From : Siddharth B N, Mohammad Zaidaan Shiraz</p>
-    <hr>    
-    <br>
-    <nav>
-            {% if current_user.is_authenticated %}
-                <a href="{{ url_for('gallery') }}"> Gallery </a> |
-                <a href="{{ url_for('upload') }}"> Upload </a> |
-                <a href="{{ url_for('logout') }}"> Logout </a> |
-            {% else %}
-                <a href="{{ url_for('login') }}"> Login </a> |
-                <a href="{{ url_for('register') }}"> Register </a> |
-            {% endif %}
-            <a href="{{ url_for('home') }}"> Home </a>
-        </nav>
-    <br>
-    </header>
-    <main>
-        {% block content %}{% endblock %}
-    </main>
-    <footer>
-        <p>&copy; 2024 SnapSpace. All rights reserved by USN - (1AT22CD053, 1AT22CD033).</p>
-    </footer>
+  <div id="root"></div>
+  <noscript>
+    <div style="padding: 24px; font-family: system-ui, sans-serif;">
+      <h1>SnapSpace</h1>
+      <p>JavaScript is required for SnapSpace.</p>
+      {% block noscript_content %}{% endblock %}
+    </div>
+  </noscript>
+  <script id="snapspace-bootstrap" type="application/json">{{ bootstrap | tojson }}</script>
+  <script type="module" src="{{ url_for('static', filename='v2/app.js') }}"></script>
 </body>
 </html>
